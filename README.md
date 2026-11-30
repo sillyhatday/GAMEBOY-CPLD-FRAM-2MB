@@ -14,11 +14,11 @@ The newest update has been done with the help of AI. I just wanted to get this t
 Some reasons to build this project are:
 
 	+ No need for sourcing a donor cartridge
-	+ Multi MBC compatibility
+	+ Multi MBC compatibility (removed in newest release)
 	+ Cheaper to build vs a donor cart (initially not, more made, more saved)
 
 >[!IMPORTANT]
-> This project is designed with MBC5 functionality as the main priority. Compatibility with MBC1 is added on top, therefore, compatibility is not guaranteed. Super Mario Land 2 & Zelda: Link's Awakening work here, where they have issues running on a normal MBC5 chip. However, Donkey Kong Land does not work. Maybe one day I can create an MBC1 CPLD mapper.
+> In the newest firmware, MBC1 compatibility mode is removed! This project is designed with MBC5 functionality as the main priority. Compatibility with MBC1 is added on top, therefore, compatibility is not guaranteed. Super Mario Land 2 & Zelda: Link's Awakening work here, where they have issues running on a normal MBC5 chip. However, Donkey Kong Land does not work.
 
 >[!NOTE]
 >For updates, see towards the end of the readme
