@@ -1,30 +1,9 @@
-// MBC5-compatible mapper for "Gameboy Cart MBC5 Compatible CPLD 2MB ROM 32KB FRAM" (rev 2.00)
-// Target: Altera EPM3032ATC44 (pinout in gb_mbc5_fram.qsf). Same CPLD pinout as the SRAM board.
-//
+// MBC5-compatible mapper for "Gameboy Cart MBC5 Compatible CPLD 2MB ROM 32KB FRAM" 
 // ROM : 29F016, 2MB = 128 x 16KB banks (flash /CE = A15, /OE = RD, /WE = WR direct)
 // RAM : FM1808 FRAM, 32KB = 4 x 8KB banks
 //       FRAM /CE = CLK | RAM_CS  (74LVC1G332, U5)  -> fresh /CE edge every bus cycle
 //       FRAM /OE = RD, /WE = WR, A13 = AA13, A14 = RRA14 (shared with flash A14)
 //
-// Differences from the SRAM build:
-//  * No TPS3613 supervisor: /RST (pin 44) now comes straight from the cart edge and
-//    there is no battery switch-over. Registers must come up in a safe state on their
-//    own, without relying on /RST being low at power-on:
-//      - ram_en powers up 0 (CPLD registers clear at power-up) -> FRAM disabled.
-//      - ROM bank bit 0 is stored INVERTED (rom_b0_n), so the all-zero power-up state
-//        already means "bank 1". No preset / NOT-gate push-back needed. This also makes
-//        the code portable to ATF15xx, which likewise powers up with registers cleared.
-//  * RAM_CS must be glitch-free: FRAM starts a (destructive-read + restore) cycle on any
-//    /CE falling edge, and a runt pulse can corrupt a row. RAM_CS is a single AND
-//    product term gated by the console's /CS, so address-line skew cannot glitch it.
-//  * FM1808 latches the address on /CE falling. AA13 comes straight from a register and
-//    RRA14 switches to the RAM bank bit as soon as A15=1, both well before /CS falls.
-//
-// Kept from the (hardware-tested) SRAM build:
-//  * All registers async-reset by cart /RST; RAM_CS also gated by /RST.
-//  * RAM enable only on exactly $0A (D6..D0; D7 not routed to CPLD).
-//  * Registers latch on the rising edge of /WR (address + data stable).
-//  * CLK (pin 35) is not used by the CPLD; the CLK gating is done by U5.
 module gb_mbc5_fram (
     input  wire       wr_n,     // pin 2
     input  wire       rd_n,     // pin 3  (unused, kept for pin reservation)
