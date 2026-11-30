@@ -32,10 +32,12 @@ Some reasons to build this project are:
 	- Fix SRAM problems with MAX7000 and edge case MAX3000
 	- Fix this readme after half updating and rage quitting. Remove V2.0 PCB pics.
 	- Write draft of instructions for programming Atmel chips
+	- Fix all bugs with FRAM. Flash GBX now works reliably (Atmel devices to do).
 
 ### :yellow_circle: In Progress
 
-	- Do some power tests of carts I have built so far.
+	- Update power test results for new firmware.
+	- Move FRAM chip select glue logic into software.
 
 ### :white_circle: To Do
 
@@ -43,7 +45,6 @@ Some reasons to build this project are:
 	- Design some hardware to flash Atmel chips in circuit
 	- Update PCB to include solder jumper for different CPLD families.
 	- Some issues with SRAM in FlashGBX with Atmel 1502A. Check hardware over & adjust SVF export settings.
-	- Move FRAM chip select glue logic into software.
 
 ## 🟨 Prerequisites
 
@@ -134,21 +135,23 @@ Depending on the model, the AP2127K-3.3TRG1 may not be needed.
 **Original Prototype** <br>
 <img width="734" height="637" alt="Prototype3064A" src="https://github.com/user-attachments/assets/b9e41937-1537-47e6-a22d-27dc9e45a5e8" />
 
-## Update June 2026
+## Update November 2026
 
-I've picked this back up again when I found a PCB laying about. I had to wonder if AI was good enough now to help improve things. It is fortunately.
+I have finally got this finished, done and reliable. I mean to say I have access to a paid AI model that did it first try in 5 minutes. I was never going to learn enough about CPLD programming to do this myself, so I threw in the towel.
 
-The previous update I was naive to think programming in C++ was anything like Verilog. I mean it is, but the device being programmed works so differently to other CPU based systems.
+If you don't like AI, you can use the older firmware versions that work fine with the exception that sometimes programming the FRAM over FlashGBX can fail on some carts.
 
-The issue that has been plaguing the 7032S & 1504A, is the save RAM functionality. Games would not save, or correctly use the cartridge as work RAM. This was on the Gameboy and cart readers. I tested this over a few carts and the first one kinda worked. It was flaky but saving, yet only on the GB and not the cart reader. There worst problem is that this problem crept into some of the 3032A and 3064A carts also.
+I've uploaded the source code and programming files for the Altera parts. I intend to support the Atmel parts soon enough when I design and build a decent connection method to program them.
 
-This code refactor seems to have fixed all these problems, not only the MAX3000 but the MAX7000 also. As of now, the ATF1504 is untested. I am hopeful that it will work also. Programming those is more complex and I've since forgotten how to do it.
+From what I gather, some issues with the original code are as follows:
 
-The smaller EPM3032A, EPM7032S & ATF1502 with 32 macro cells are now more than big enough to fit the program, no longer is it so tight. This is thanks to removing the 128KB RAM functionality, reducing the amount of registers required to address that has gained a lot of space. Additional code can be added for more functionality such as moving the FRAM gate logic into the CPLD and making it user programmable with a solder bridge on the PCB.
+- Bank registers are updated whenever WR is low. That builds a level-sensitive latch, not a flip-flop. While WR is low the latch is transparent, so any noise on D0–D6 or A12–A15 during the write goes straight into romBank, ramBank or ramEnabled. A CPLD has no dedicated latches, so it builds them from logic that feeds back on itself. That's race-prone and depends on timing. Later version make it worse by making register explicit combinational loops.
 
-This is all very nice as the smaller chips tend to use less power than the larger counterparts, even though they use the same quantity of macro cells. I'll add more detailed information on the changes in its own readme.
+- Before, highAddress only updated while RD or WR was active, so it changed after the strobe and held stale values between cycles. ROM and RAM banking also shared that one latch. The new code works out the flash and FRAM address lines purely from the current address and the bank registers. They're already valid before the console strobes, and there's no stored state to go stale.
 
-When the Atmel part is confirmed working, I'll update the rest of the readme to walk though programming those. Ideally the PCB could use a revision to add the FRAM mode jumper and a jumper to bypass the 3.3v regulator when using the MAX7000 and ATF15xx chips. Again, I'll get to that when testing is complete.
+- FRAM reads are destructive: every /CE falling edge reads a row and writes it back. A short glitch on /CE can start a cycle and cut it off part-way, corrupting saves. Before, ramCE came out of the same latch logic. The new ram_cs_n is one AND term gated by /CS. Address bits settle before /CS falls, so skew between them can't make a pulse.
+
+- There's no supervisor chip on the FRAM board, and CPLD registers power up cleared. That means romBank is 0, not the intended 1, unless reset actually pulsed. The new code stores bit 0 inverted, so all-zeros already means bank 1.
 
 ## Firmware Versions
 
@@ -157,7 +160,8 @@ When the Atmel part is confirmed working, I'll update the rest of the readme to 
 | V1.0.0  | Initial | Original code from Alex's blog |
 | V1.0.1  | Fix | Removed internal FRAM chip select logic to lower cartridge power consumption 1 to 3% |
 | V2.0.0  | Fix | Changed project compiler settings to lower cartridge power consumption 36 to 41% |
-| V3.0.0  | Current | AI helper to teach me and structure code better. Use of macro cells more efficient. Logic split into smaller sections. More reliable, cleaner code, better output waveforms (I need to confirm that). |
+| V3.0.0  | Old | AI helper to teach me and structure code better. Use of macro cells more efficient. Logic split into smaller sections. More reliable, cleaner code, better output waveforms (I need to confirm that). |
+| V4.0.0  | Current | AI completely rewrote it from scratch, fixed all issues and I learned a little about using a CPLD. |
 
 ## 🩷 Links
 
