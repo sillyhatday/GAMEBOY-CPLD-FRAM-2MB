@@ -1,3 +1,4 @@
 Firmware for the EPM3032A
 
-I would only use V3. Old firmware left for archival purposes.
+Version 4.0 is pure MBC5 emulation.
+Version 4.1 is hybrid MBC5/1 emulation.
