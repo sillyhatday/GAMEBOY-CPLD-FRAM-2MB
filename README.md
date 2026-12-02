@@ -33,18 +33,18 @@ Some reasons to build this project are:
 	- Fix this readme after half updating and rage quitting. Remove V2.0 PCB pics.
 	- Write draft of instructions for programming Atmel chips
 	- Fix all bugs with FRAM. Flash GBX now works reliably (Atmel devices to do).
+	- Some issues with SRAM in FlashGBX with Atmel 1502A. Check hardware over & adjust SVF export settings. (I had the wrong part).
 
 ### :yellow_circle: In Progress
 
 	- Update power test results for new firmware.
-	- Move FRAM chip select glue logic into software.
 
 ### :white_circle: To Do
 
-	- Test flashing Atmel chips in circuit
+	- Move FRAM chip select glue logic into software.
+	- Test flashing the correct Atmel chips in circuit
 	- Design some hardware to flash Atmel chips in circuit
 	- Update PCB to include solder jumper for different CPLD families.
-	- Some issues with SRAM in FlashGBX with Atmel 1502A. Check hardware over & adjust SVF export settings.
 
 ## 🟨 Prerequisites
 
@@ -163,6 +163,7 @@ From what I gather, some issues with the original code are as follows:
 | V2.0.0  | Fix | Changed project compiler settings to lower cartridge power consumption 36 to 41% |
 | V3.0.0  | Old | AI helper to teach me and structure code better. Use of macro cells more efficient. Logic split into smaller sections. More reliable, cleaner code, better output waveforms (I need to confirm that). |
 | V4.0.0  | Current | AI completely rewrote it from scratch, fixed all issues and I learned a little about using a CPLD. |
+| V4.1.0  | Current | MBC1 compatibility has been added back in at the cost of MBC5 compatibility. Stick to V4.0.0 for best MBC5 compatibility. |
 
 ## 🩷 Links
 
