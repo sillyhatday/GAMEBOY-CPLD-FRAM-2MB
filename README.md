@@ -141,7 +141,8 @@ I have finally got this finished, done and reliable. I mean to say I have access
 
 If you don't like AI, you can use the older firmware versions that work fine with the exception that sometimes programming the FRAM over FlashGBX can fail on some carts.
 
-I've uploaded the source code and programming files for the Altera parts. I intend to support the Atmel parts soon enough when I design and build a decent connection method to program them.
+I've uploaded the source code and programming files for the Altera parts. I intend to support the Atmel parts soon enough when I design and build a decent connection method to program them. I have previously
+been using the wrong Atmel part. I had a 3.3v variant and not the required 5v version. I will do testing with the part running at 3.3v and also get the correct 5v version.
 
 From what I gather, some issues with the original code are as follows:
 
