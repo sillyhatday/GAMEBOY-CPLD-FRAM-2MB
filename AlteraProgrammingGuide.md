@@ -78,4 +78,4 @@ The mapper is now programmed. You can put the programming kit away for good, unl
 Now move over to your GBxCart software and test it out.
 
 >[!NOTE]
->Problems in GBxCart are more likely to be flash chip soldering, or hidden solder bridges between CPLD pins, than the CPLD program. Problems saving games are usually down to a cheap or dead RAM chip, especially FRAM.
+>Problems in GBxCart are more likely to be flash chip soldering, or hidden solder bridges between CPLD pins, than the CPLD program. Problems saving games are usually down to the SRAM chip's soldering, a flat or poorly connected battery, or the battery switch-over parts.
