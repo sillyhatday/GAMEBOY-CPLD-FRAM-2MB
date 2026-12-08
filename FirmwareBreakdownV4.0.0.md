@@ -1,21 +1,19 @@
 ## Firmware Explanation
 
-I've done my best to understand what is going on in the firmware to better understand things for future projects. My explanations and comments are possible not accurate, but I hope it will
-be of use for someone who is interested in learning more about this also.
+I've done my best to understand what is going on in this firmware to better understand things for future projects. My explanations are possibly not accurate, but I hope it will
+be of use for someone who is interested in learning more about this.
 
 There needs to be understanding of the hardware being dealt with. That's something I am fine with, it's the code side that has been a struggle to get right. There is a lot of references out there
-to look at on how the Gameboy system uses its address space, this is the information needed to join this all together. Looking at this information it's clear the Gameboy can only directly access
-32KB of ROM. That's why the memory mapper is needed, to enable access for larger amounts of ROM, and this remained a custom made part for Nintendo only.
+to look at on how the Gameboy system uses its address space, this is the information needed to join this all together. Looking at this information, it's clear the Gameboy can only directly access 32KB of ROM. That's why the memory mapper is needed, to enable access for larger amounts of ROM, and this remained a custom made part for Nintendo only.
 
-Aside from accessing ROM, the mapper also handles save data, or more specifically the SRAM on the cartridge. The Gameboy can directly access 8KB of SRAM on the cartridge. So the mapper also handles
-allowing the console to access larger amounts of SRAM.
+Aside from accessing ROM, the mapper also handles save data, or more specifically the SRAM on the cartridge. The Gameboy can directly access 8KB of SRAM on the cartridge. So the mapper also handles allowing the console to access larger amounts of SRAM.
 
 It seems as though Nintendo had allowed for a cartridge with 32KB of ROM and 8KB of SRAM to be made, but no game ever used it. You might think that it would require no mapper - technically it doesn't - however
 the mapper also has control of when the SRAM can be selected. So such a cartridge would require at least some basic logic in the mappers place.
 
 ## Address Values
 
-It's beyond me to exlpain what address spaces are, there are other resources out there. We are just going to get right into it.
+It's beyond me to explain what address spaces are, there are other resources out there. We are just going to get right into it.
 
 The address spaces of main concern are:
 ```
@@ -55,7 +53,8 @@ B0100 xxxx xxxx xxxx - RAM Bank Number - A15, A13 & A12 must be low, A14 must be
 
 ## Data Values
 
-It's like there are two address ranges, one for reading and one for writing. Setting an address for the mapper alone doesn't do anything, when you have the mappers attention, you need to hand it something.
+It's like there are two address ranges, one for reading and one for writing. Setting an address for the mapper alone doesn't do anything, when you have the mappers attention, you need
+to hand it something.
 ```
 RAM Enable - This is to keep RAM on or off. Prevents data loss. Only accepts 0xA0 (b1010 0000).
 Low Bank Number - This to select bank of the lowest ROM back. Accepts values from 0 to 255 (0x00 to 0xFF).
