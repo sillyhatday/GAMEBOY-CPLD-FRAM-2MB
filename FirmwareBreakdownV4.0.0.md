@@ -1,76 +1,69 @@
 ## Firmware Explanation
 
-I've done my best to understand what is going on in the firmware to better understand things for future projects. My explanations and comments are possible not accurate, but I hope it will
-be of use for someone who is interested in learning more about this also.
+I've done my best to understand what is going on in the firmware to better understand things for future projects. My explanations and comments are possibly not accurate, but I hope they will be of use to someone who is interested in learning more about this too.
 
-There needs to be understanding of the hardware being dealt with. That's something I am fine with, it's the code side that has been a struggle to get right. There is a lot of references out there
-to look at on how the Gameboy system uses its address space, this is the information needed to join this all together. Looking at this information it's clear the Gameboy can only directly access
-32KB of ROM. That's why the memory mapper is needed, to enable access for larger amounts of ROM, and this remained a custom made part for Nintendo only.
+You need to understand the hardware being dealt with. That's something I am fine with; it's the code side that has been a struggle to get right. There are a lot of references out there on how the Game Boy uses its address space, and that is the information needed to join this all together. Looking at it, it's clear the Game Boy can only directly access 32KB of ROM. That's why a memory mapper is needed: to give access to larger amounts of ROM. The mapper remained a custom part made for Nintendo only.
 
-Aside from accessing ROM, the mapper also handles save data, or more specifically the SRAM on the cartridge. The Gameboy can directly access 8KB of SRAM on the cartridge. So the mapper also handles
-allowing the console to access larger amounts of SRAM.
+Aside from accessing ROM, the mapper also handles save data, or more specifically the SRAM on the cartridge. The Game Boy can directly access 8KB of SRAM on the cartridge, so the mapper also handles giving the console access to larger amounts of SRAM.
 
-It seems as though Nintendo had allowed for a cartridge with 32KB of ROM and 8KB of SRAM to be made, but no game ever used it. You might think that it would require no mapper - technically it doesn't - however
-the mapper also has control of when the SRAM can be selected. So such a cartridge would require at least some basic logic in the mappers place.
+Nintendo allowed for a cartridge with 32KB of ROM and 8KB of SRAM, but no game ever used it. You might think it would need no mapper, and technically it doesn't. However, the mapper also controls when the SRAM can be selected, so such a cartridge would still need some basic logic in the mapper's place.
 
 ## What does a cartridge need to do?
 
-To get anywhere with this, what is it that needs to happen? What does a Gameboy do when running code from a cartridge?
-
-	- Read data from ROM
-    - Read data from SRAM
-    - Write data to SRAM
-
-For a basic cartridge, that is all there is to it. Knowing from earlier that most carts use larger amounts of ROM and there is extra hardware to do so, that extra hardware - the mapper -  needs to be controlled by the system.
-
-For the extra ROM space, the system can only view it through a small window. So the mapper needs telling which window is needed to be looked at.
-
-Think of someone sat at a small reading desk. There is only space for two books on the desk. The room itself holds many books. There isn't enough space to put all the books on the desk, so you can only look at two books at a time. To solve this, someone else will take one of the books on the desk and swap it for any other book in the room. With this method every book can be viewed.
-
-To swap a book from the desk, the other person needs some instructions. They need telling what book is wanted:
-
-	- Write to the mapper
-
-For saving game data, like how many Bellsprout you caught, SRAM is needed.
-
-To make notes on whatever is wanted, the other person keeps a notepad for you in a locked drawer. To get the notepad, a verbal password is needed. Only then can the notepad be read and written into. When it is not required it is locked back in the drawer for safe keeping.
-
-For reading and writing to SRAM, the mapper needs a command:
-
-	- Write to the mapper
-
-So for a typical game cartridges, what needs to be done is:
+To get anywhere with this, what needs to happen? What does a Game Boy do when running code from a cartridge?
 
 - Read data from ROM
 - Read data from SRAM
 - Write data to SRAM
-- Write data to mapper
 
-This allows access to more ROM, access to SRAM and also keeps data in SRAM safe (Bellsprout is safe).
+For a basic cartridge, that is all there is to it. As mentioned earlier, most carts use larger amounts of ROM, and the extra hardware to do so, the mapper, needs to be controlled by the system.
+
+The system can only view the extra ROM through a small window, so the mapper needs to be told which part to show in that window.
+
+Think of someone sat at a small reading desk. There is only space for two books on the desk, but the room holds many books. They can't all fit on the desk, so only two can be looked at at a time. To solve this, someone else, a librarian, takes one of the books on the desk and swaps it for any other book in the room. This way every book can be read.
+
+To swap a book on the desk, the librarian needs instructions. They need to be told which book is wanted:
+
+- Write to the mapper
+
+For saving game data, like how many Bellsprout you caught, SRAM is needed.
+
+To make notes, the librarian keeps a notepad for you in a locked drawer. To get the notepad, a password is needed. Only then can the notepad be read and written in. When it is not needed, it is locked back in the drawer for safekeeping.
+
+For reading and writing to SRAM, the mapper needs a command:
+
+- Write to the mapper
+
+So for a typical game cartridge, what needs to be done is:
+
+- Read data from ROM
+- Read data from SRAM
+- Write data to SRAM
+- Write data to the mapper
+
+This gives access to more ROM and to SRAM, and also keeps the data in SRAM safe (Bellsprout is safe).
 
 ## Address Values
 
-It's beyond me to explain what address spaces are, there are other resources out there. We are just going to get right into it.
+It's beyond me to explain what address spaces are; there are other resources out there. We are going to get right into it.
 
 The address spaces of main concern are:
 ```
-0X0000 - 0x3FFF - Lower ROM Space
+0x0000 - 0x3FFF - Lower ROM Space
 0x4000 - 0x7FFF - Upper ROM Space
 0xA000 - 0xBFFF - External RAM Space
 ```
-I find it helpful when dealing with hardware to breakdown the hex values into binary. It's more visual for me to see exactly what connections are doing what.
+I find it helpful when dealing with hardware to break the hex values down into binary. It's more visual for me to see exactly which connections are doing what.
 ```
 b00xx xxxx xxxx xxxx - Lower ROM Space. A15 & A14 must be low, everything else can be any value.
-b01xx xxxx xxxx xxxx - Higher ROM Space. A15 must be low & A14 must be high, everything else can be any value.
+b01xx xxxx xxxx xxxx - Upper ROM Space. A15 must be low & A14 must be high, everything else can be any value.
 b101x xxxx xxxx xxxx - External RAM Space. A15 & A13 must be high & A14 must be low, everything else can be any value.
 ```
-In practice the bits that don't matter should be low.
-On a simple 32KB ROM and 8KB RAM cartridge, you can read from all those addresses and write to external RAM. This is dictated literally by the way it is wired, none of this can be changed.
+In practice, when writing to the mapper, the bits that don't matter are usually left low.
 
-To overcome the limitations, the mapper switches out what data appears at the high ROM space & external RAM space addresses. This is where writing data to the ROM space comes into play.
-As the ROM (on original carts) can't be written to, it leaves this space open for the mapper to be written to. The mapper has its own set of address space to be written to, while it cannot be
-read from as the ROM is hogging all the address space. The mapper only ever takes data from the data bus and never puts data on the data bus. This ROM address space for writing is broken down
-as such (this project is for the MBC5 mapper and focuses on only that, 0x6000+ has it's uses):
+On a simple 32KB ROM and 8KB RAM cartridge, you can read from all of those addresses and write to external RAM. This is dictated by the way it is wired; none of it can be changed.
+
+To overcome the limitations, the mapper switches what data appears at the upper ROM space and external RAM space addresses. This is where writing data to the ROM space comes into play. As the ROM (on original carts) can't be written to, that space is free for the mapper to be written to. The mapper has its own set of addresses to be written to, but it cannot be read from, because the ROM answers all reads in that space. The mapper only ever takes data from the data bus and never puts data on it. The ROM address space for writing is broken down as follows (this project is for the MBC5 mapper and focuses only on that; on other mappers, 0x6000+ has its uses):
 ```
 0x0000 - 0x1FFF - RAM Enable
 0x2000 - 0x2FFF - Low ROM Bank Number
@@ -80,53 +73,55 @@ as such (this project is for the MBC5 mapper and focuses on only that, 0x6000+ h
 ```
 To better understand how the hardware works, the binary is as follows:
 ```
-b0001 xxxx xxxx xxxx - RAM Enable - A15, A14 & A13 must be low 7 A12 must be high, everything else can be any value.
+b000x xxxx xxxx xxxx - RAM Enable - A15, A14 & A13 must be low, everything else can be any value.
 b0010 xxxx xxxx xxxx - Low ROM Bank Number - A15, A14 & A12 must be low & A13 must be high, everything else can be any value.
-b0011 xxxx xxxx xxxx - High ROM Bank Number - A15 & A14 must be low & A13 & A12 must be low, everything else can be any value.
-b0100 xxxx xxxx xxxx - RAM Bank Number - A15, A13 & A12 must be low, A14 must be high, everything else can be any value.
+b0011 xxxx xxxx xxxx - High ROM Bank Number - A15 & A14 must be low & A13 & A12 must be high, everything else can be any value.
+b010x xxxx xxxx xxxx - RAM Bank Number - A15 & A13 must be low & A14 must be high, everything else can be any value.
 ```
 >[!NOTE]
->A15 is never high, that would put the address range at 0x8000+ which is reserved for internal system components.
+>A15 is never high, as that would put the address range at 0x8000+. The mapper only accepts writes in ROM space.
 
 ## Data Values
 
-Once a component is addressed, you have to do something with it, which is to send it some data. Setting an address for the mapper alone doesn't do anything when you have its attention, you need to hand it something.
-The mapper expects the following information at its various address ranges.
+Once a component is addressed, you have to do something with it, which is to send it some data. Having the mapper's attention does nothing on its own; you need to hand it something.
+The mapper expects the following data at its various address ranges:
 ```
-RAM Enable - This is to keep RAM on or off. Prevents data loss. Only accepts 0xA0 (b1010 0000).
-Low Bank Number - This to select bank of the lowest ROM back. Accepts values from 0 to 255 (0x00 to 0xFF).
-High Bank Number - This is to select bank of the high ROM bank. Accepts values of 0 or 1. (Not used here)
-RAM Bank Number - This is to select bank of the external RAM. Accepts values of 0 to 16 (0x00 - 0x0F).
+RAM Enable       - Turns RAM on or off to prevent data loss. 0x0A (b0000 1010) enables it, any other value disables it.
+Low Bank Number  - The lower 8 bits of the ROM bank shown in the upper ROM space. Accepts 0 to 255 (0x00 to 0xFF).
+High Bank Number - The 9th bit of the ROM bank number. Accepts 0 or 1. (Not used here.)
+RAM Bank Number  - Selects the bank of external RAM. Accepts 0 to 15 (0x00 to 0x0F).
 ```
+This cart uses 2MB of ROM and 32KB of FRAM, so only 7 bits of the ROM bank (0 to 127) and 2 bits of the RAM bank (0 to 3) are stored.
+
 ## Select Logic
 
-Along with addresses and data, the final part is the use of 3 separate logic bits. You can think of them as a kind of second address bus, but each bit has a slightly special function and they are not numbered. Those being:
+Along with addresses and data, the final part is three separate control signals. You can think of them as a kind of second address bus, but each one has its own special function and they are not numbered. They are:
 ```
 RD - Read
 WR - Write
 CS - Chip Select
 ```
-These are hard wired and cannot be changed. They are used in combination with the address bus and data. They are inverted signals, a low value means active & a high value means inactive.
+These are driven by the console and cannot be changed. They are used in combination with the address bus and data. They are active-low signals: a low value means active and a high value means inactive.
 
-The best example of this is the ROM address space has two functions depending on if being read or written:
+The best example of this is the ROM address space having two functions depending on whether it is being read or written:
 ```
-0x0000 to 0x7FFF + RD = Read data from ROM (RD line is low, WR and CS is high).
-0x0000 to 0x7FFF + WR = Write to mapper (WR line is low, RD and CS is high).
+0x0000 to 0x7FFF + RD = Read data from ROM (RD is low, WR and CS are high).
+0x0000 to 0x7FFF + WR = Write to mapper (WR is low, RD and CS are high).
 ```
-It's the same for the RAM address space to read and write to it but CS gets involved:
+It's the same for reading and writing the RAM address space, but CS gets involved:
 ```
 0xA000 to 0xBFFF + RD + CS = Read from external RAM (RD and CS are low, WR is high).
 0xA000 to 0xBFFF + WR + CS = Write to external RAM (WR and CS are low, RD is high).
 ```
-RAM access uses CS to keep ROM from waking up. 0xA000 to the ROM looks like 0x0000, that extra data line required to tell the difference doesn't go to it directly, it comes from the mapper. Without CS the RAM and ROM would both output together. Along with A15 being a part of it but that will come up later!
+CS and A15 keep the ROM and RAM from both answering at once. Only A0 to A13 reach the ROM directly, so to the ROM, 0xA000 looks the same as 0x2000. The ROM is only enabled while A15 is low (0x0000 - 0x7FFF), so it stays quiet for RAM accesses. The RAM is only selected while CS is low and the address is in 0xA000 - 0xBFFF. Without this, the RAM and ROM would both output at the same time.
 
 >[!NOTE]
->This is simplified until later on where more detail is added.
+>This is simplified; more detail is added later on.
 
 ## Firmware
 
 ### Declarations
-```
+```verilog
 module gb_mbc5_fram (
     input  wire       wr_n,     // pin 2
     input  wire       rd_n,     // pin 3  (unused, kept for pin reservation)
@@ -150,57 +145,57 @@ module gb_mbc5_fram (
 );
 ```
 
-The first block of code sets up `wires`. These are things that can be thought of as wires in the real world. The connect things to other things & they have no memory. Declaring these here means we can also connect to them to stuff,
-such as to an external chip pin in the `pin assignment` window. Declaring `input` or `output` tells the software what they are for if assigned to an external pin. Comments on each line help to reference where they are to connect to later.
+The first block of code sets up `wires`. These can be thought of as wires in the real world: they connect things to other things and have no memory. Declaring them here means they can be connected to other things, such as an external chip pin in the `Pin Planner` window. Declaring `input` or `output` tells the software which direction they go when assigned to an external pin. The comments on each line are a reference for where they connect later.
 
-```
+```verilog
     reg [6:1] rom_hi_bits;  // ROM bank bits 6..1
     reg       rom_b0_n;     // ROM bank bit 0, inverted (0 = bit set)
     reg [1:0] ram_bank;     // 4 x 8KB
-    reg       ram_en;		// RAM enable bit
+    reg       ram_en;       // RAM enable bit
 ```
 
-This block sets up registers. These can store data bits or be used as a `wire`, it depends how they are used. They are all used for memory here. Using [x:y] sets up multiple registers and assigns them a name from `x` to `y`. Here that is `rom_high_bits[x]`. Generally this is declared this way so you can group those bits. You can refer to them later using just `rom_high_bits`.
+This block sets up registers. A `reg` can either store data or behave like a wire; it depends on how it is used. Here they are all used as memory (flip-flops). Using `[x:y]` creates a group of bits numbered from `x` down to `y`, so `rom_hi_bits` is bits 6 to 1. Grouping them this way means they can be referred to later as just `rom_hi_bits`, or individually as `rom_hi_bits[3]`.
 
-```
+```verilog
 wire [6:0] rom_bank = {rom_hi_bits, ~rom_b0_n};
 ```
 
-This line combines 2 registers from before into one. As stated, a wire holds no memory, but being that this wire is connected directly to the two registers, it mirrors whatever state the registers are in.
+This line combines the two ROM registers into one 7-bit value. As stated, a wire holds no memory, but because this wire is connected directly to the two registers, it mirrors whatever state the registers are in.
 
-These two registers were declared separately for a reason. You can see `rom_b0_n` has `_n` at the end. That's a nice notation to remind us that these values are active low. When these registers are put together, `rom_b0_n` is inverted by writing `~rom_b0_n`. This is a free inversion as the registers are just regular flip flops, with an inverting and non-inverting output (sort of). This means `rom_bank` is using the 'non-inverting' output for d0 instead. This is mimics the power up behaviour of an MBC5 mapper that powers up with d0 set as 1. Therefore meaning, ROM address space 0x000 to 0x7FFF covers ROM bank 0 and 1 at boot time. Covering the first 32KB of ROM space instead of the first 16KB repeated in the 0x4000 - 0x7FFF space.
+These two registers were declared separately for a reason. `rom_b0_n` has `_n` at the end, which is a reminder that it is stored inverted (active low). When the registers are put together, it is inverted back with `~rom_b0_n`. This inversion is free, because a CPLD macrocell can output either polarity of its flip-flop. The point is the reset state: registers clear to 0 on reset, and a stored 0 in `rom_b0_n` means bank bit 0 is actually 1. This mimics the MBC5, which powers up with bank 1 selected. So at boot, the ROM address space 0x0000 to 0x7FFF covers banks 0 and 1, the first 32KB of ROM, instead of bank 0 repeated in the 0x4000 - 0x7FFF space.
 
 ### Console reset and writing data triggers
-```
+```verilog
 // Register writes: 0000-7FFF, latched at end of write cycle.
     always @(posedge wr_n or negedge rst_n) begin
-        if (!rst_n) begin							// If in reset clear registers
+        if (!rst_n) begin                           // If in reset, clear registers
             rom_hi_bits <= 6'd0;
             rom_b0_n    <= 1'b0;   // bank 1
             ram_bank    <= 2'd0;
             ram_en      <= 1'b0;
-        end else if (!a15) begin					// If not in reset and A15 is low 0x0000 - 0x7FFF
-            case ({a14, a13})						// Reference values on A13 and A14 later
-                2'b00: ram_en <= (d == 7'h0A);      // 0000-1FFF - Case runs when A14 & A13 are low. Compares data bits d with 0x0A. If a match it is true which is 1 put in ram_en
-                2'b01: if (!a12) begin              // 2000-2FFF - ROM bank - Case runs when A14 is low & A13 is high. If A12 is low...
-                           rom_hi_bits <= d[6:1];	// Store D1 to D6
-                           rom_b0_n    <= ~d[0];	// Store D0 in its inverted state
+        end else if (!a15) begin                    // If not in reset and A15 is low: 0x0000 - 0x7FFF
+            case ({a14, a13})                       // Combine A14 and A13 into a 2-bit value
+                2'b00: ram_en <= (d == 7'h0A);      // 0000-1FFF - A14 & A13 low. If data is 0x0A, ram_en = 1, else 0
+                2'b01: if (!a12) begin              // 2000-2FFF - ROM bank - A14 low & A13 high. If A12 is low...
+                           rom_hi_bits <= d[6:1];   // Store D1 to D6
+                           rom_b0_n    <= ~d[0];    // Store D0 inverted
                        end                          // 3000-3FFF - Extended ROM bank - bit 8, n/a for 2MB
-                2'b10: ram_bank <= d[1:0];          // 4000-5FFF - RAM bank - Case runs when A14 is high & A13 is low. Store data bits D0 & D1
+                2'b10: ram_bank <= d[1:0];          // 4000-5FFF - RAM bank - A14 high & A13 low. Store D0 & D1
                 default: ;                          // 6000-7FFF unused on MBC5
             endcase
         end
     end
 ```
 
-The next block of code is quite long, so it needs breaking down to follow what is going on. It looks complex (and to be honest it is) but it's not hard to follow.
+The next block of code is quite long, so it needs breaking down to follow what is going on. It looks complex (and to be honest it is), but it's not hard to follow.
 
-```
+```verilog
 always @(posedge wr_n or negedge rst_n) begin
 ```
 
-This states that whenever some statement is true, we want something to happen. In this case, whenever either `wr_n` or `rst_n` is true, run the always block. The extra bit here is that this doesn't run whenever these statements are true, but also the exact time. Putting `posedge` and `negedge` before each truth check means at the exact moment these become true, it is run. In this case when `rst_n` goes low - meaning the console is in reset - or the moment `wr_n` goes high - when a write sequence is complete - we know that the console is ready to latch the data being written to an address.
-```
+This says that when something happens, the block runs. It doesn't run whenever a signal is at a certain level, but at the exact moment a signal changes. Putting `posedge` or `negedge` before each signal picks which edge: `negedge rst_n` is the moment reset goes low (the console enters reset), and `posedge wr_n` is the moment WR goes high (a write cycle has finished). At the end of a write, we know the console's address and data are stable, so it's the right time to latch the data.
+
+```verilog
         if (!rst_n) begin
             rom_hi_bits <= 6'd0;
             rom_b0_n    <= 1'b0;   // bank 1
@@ -208,115 +203,116 @@ This states that whenever some statement is true, we want something to happen. I
             ram_en      <= 1'b0;
 ```
 
-This is a nice simple block. If reset is not true, then continue. True here meaning that, is `rst_n` is equal to 1. adding `!` inverting the statement meaning, is `rst_n` false? The `_n` reminding us that in the real word, reset is active low. So this statement really means; are we in reset?
+This is a nice simple block. `!` inverts a value, so `!rst_n` is true when `rst_n` is 0. The `_n` reminds us that in the real world reset is active low. So this statement really means: are we in reset?
 
-If true, a 6 bit value of decimal 0 is put into the `rom_hi_bits` register. In other words, six zeros `000000`. This same logic applies to the next lines.
-```
-end else if (!a15) begin					// If not in reset and A15 is low 0x0000 - 0x7FFF
-            case ({a14, a13})						// Reference values on A13 and A14 later
+If so, a 6-bit value of decimal 0 is put into the `rom_hi_bits` register, in other words six zeros, `000000`. The same applies to the next lines, which clears all the registers. Note that RAM is disabled on reset.
+
+```verilog
+end else if (!a15) begin                    // If not in reset and A15 is low: 0x0000 - 0x7FFF
+            case ({a14, a13})                       // Combine A14 and A13 into a 2-bit value
 ```
 
-End tells the previous if statement it is finished & if the statement was false, check if the next is true. In this case, is A15 address line false or 0? If true, we know from the start of this that the address space is looking at the cartridge, not the internal console. The case statement then runs using A14 and A13 to decide what to do. The way it is written is that A14 and A13 are combined into a 2-bit value for reference later.
+`end` closes the previous `if` block, and `else if` means: if the previous check was false (not in reset), check this one instead. Here it checks whether A15 is low. If it is, we know the write is to the ROM address space 0x0000 - 0x7FFF, which is where the mapper listens. The `case` statement then decides what to do using A14 and A13, combined into a single 2-bit value.
 
-If you reference the start of this in the section about writing to address spaces, you can see what this section of code might be deciding. So far it has checked A15 to decide if we are addressing cartridge space and now looking at A14 and A13, to look at what is being addresses in cartridge space. All that is missing so far is A12.
-```
-               2'b00: ram_en <= (d == 7'h0A);      // 0000-1FFF - Case runs when A14 & A13 are low. Compares data bits d with 0x0A. If a match it is true which is 1 put in ram_en
-                2'b01: if (!a12) begin              // 2000-2FFF - ROM bank - Case runs when A14 is low & A13 is high. If A12 is low...
-                           rom_hi_bits <= d[6:1];	// Store D1 to D6
-                           rom_b0_n    <= ~d[0];	// Store D0 in its inverted state
-                       end                          // 3000-3FFF - Extended ROM bank - bit 8, n/a for 2MB
-                2'b10: ram_bank <= d[1:0];          // 4000-5FFF - RAM bank - Case runs when A14 is high & A13 is low. Store data bits D0 & D1
+If you look back at the section on writing to address spaces, you can see what this code is deciding. So far it has checked A15 to see if the write is in ROM space, and now it looks at A14 and A13 to see which part of ROM space. All that is missing so far is A12.
+
+```verilog
+               2'b00: ram_en <= (d == 7'h0A);      // 0000-1FFF
+                2'b01: if (!a12) begin              // 2000-2FFF - ROM bank
+                           rom_hi_bits <= d[6:1];   // Store D1 to D6
+                           rom_b0_n    <= ~d[0];    // Store D0 inverted
+                       end                          // 3000-3FFF - Extended ROM bank - n/a for 2MB
+                2'b10: ram_bank <= d[1:0];          // 4000-5FFF - RAM bank
                 default: ;                          // 6000-7FFF unused on MBC5
             endcase
         end
     end
 ```
-Here comes A12, so this code is responsible for deciding if the console is writing to: the mapper ROM bank register, extended ROM bank register (not inplemented here) or enabling external RAM. Once more, stepping through each line.
-```
+Here comes A12! This is where the case picks which mapper register is being written: RAM enable, ROM bank or RAM bank. A12 only matters in one branch. 0x2000–0x3FFF covers both the ROM bank (0x2000–0x2FFF) and the extended ROM bank (0x3000–0x3FFF, not implemented here), and A12 is what tells them apart. Once more, stepping through each line:
+```verilog
 2'b00: ram_en <= (d == 7'h0A);
 ```
-A14 and A13 were previously used as a reference and are being looked at as a 2 bit value. The `2'b00` is to take that two bit value and if it is true, do the rest of the line. The rest being as follows.
+A14 and A13 are being treated as a 2-bit value. `2'b00` means: if that value is `00`, run the rest of the line.
 
-Take the `ram_en` register and put a value in in there. That value is determined by the statement `(d == 7'h0A)` meaning, take `d` - the wire declared earlier on at the start - then compare it with a 7 bit hex value of `0A`. The `==` is asking if those values are equal, so the result is true or false, a 1 or a 0. That's what the code is doing, but why is it doing?
+The rest of the line puts a value into the `ram_en` register. The value comes from `(d == 7'h0A)`: take `d`, the data wires declared at the start, and compare them with the 7-bit hex value `0A`. `==` asks whether the two are equal, so the result is true or false, a 1 or a 0. That's what the code does, but why?
 
-In this case, with A13 and A14 being low, we are looking at address space `0x0000 - 0x1FFF`. Referencing again from earlier, this is either, the RAM enable address space or ROM address space. As `WR` was involved to get here, we know that we are writing data and not reading data. So this is to do with SRAM, specifically to enable or disable it. If that data value is `0x0A` or not `0x0A`, this will enable or disable external RAM. This is the password from the analogy used earlier.
+With A14 and A13 low, the address is in `0x0000 - 0x1FFF`. From earlier, this is either the RAM enable or ROM, depending on whether it's a write or a read. Since a WR edge got us here, we know data is being written, not read. So this enables or disables the SRAM: if the data is `0x0A`, RAM is enabled; anything else disables it. This is the password from the analogy earlier.
 
-You may notice that `WR` is running the show for the mapper. The mapper is only ever told what to do, never tells the system itself what to do. Back when asking what a cartridge needs to do, every mapper function was just having the system tell the mapper what to do.
-```
+You may notice that `WR` runs the show for the mapper. The mapper is only ever told what to do; it never tells the system anything. Back when asking what a cartridge needs to do, every mapper function was the system telling the mapper what to do.
+```verilog
 2'b01: if (!a12) begin
 ```
-If A14 and A13 were not both low before, they are checked again. The same way as before. If A14 is low and A13 is high, check the if statement. This is simply, is A12 not true or low. If that is the case, this is address range `0x2000 to 0x2FFF` which earlier is noted to be the ROM bank register when writing to the game cartridge.
+If A14 is low and A13 is high, this line runs and checks whether A12 is low. If it is, the address is in `0x2000 - 0x2FFF`, which from earlier is the ROM bank register. If A12 is high (0x3000 - 0x3FFF, the extended ROM bank), nothing happens, because this 2MB cart doesn't need the 9th bit.
 
-If this was a read, then the mapper wouldn't be listening and the system would fetch data from the ROM.
-```
-rom_hi_bits <= d[6:1];	// Store D1 to D6
-rom_b0_n    <= ~d[0];
+If this were a read, the mapper wouldn't be listening and the system would fetch data from the ROM.
+```verilog
+rom_hi_bits <= d[6:1];  // Store D1 to D6
+rom_b0_n    <= ~d[0];   // Store D0 inverted
 end
 ```
-If A12 is low, then `rom_hi_bits` register has a value put into it, this value is from `d`. As declared at the start, this references a bunch of wires. These wires are connected to external pins on the chip. So this stores the values of each pin from `d[1]` to `d[6]` into the `rom_hi_bits` register.
+If A12 is low, the `rom_hi_bits` register is loaded from `d`. As declared at the start, `d` is a group of wires connected to external pins on the chip. So this stores the values on data pins D1 to D6 into the `rom_hi_bits` register.
 
-As the system was needed to power up with bank 1 selected, `d[0]` was inverted. This means it is always inverted, so when storing a value in `d[0]` it needs to be inverted again to be the correct value.  The value put in register `rom_b0_n` is inverted from the actual value on `d[0]`.
+Because the system needs to power up with bank 1 selected, `rom_b0_n` is stored inverted (see Declarations). So the value from D0 has to be inverted with `~d[0]` before it is stored, and it gets inverted back when it is read out into `rom_bank`.
 
-Why is this being done? This is to give the mapper instructions on which memory bank is to be selected. The address `0x2000` was given to the mapper to tell it that whatever data is on the bus right now, save it, that is the ROM bank required.
+Why is this done? It gives the mapper its instructions on which ROM bank to select. A write to `0x2000` tells the mapper: whatever data is on the bus right now, save it, that is the ROM bank required.
 
-Take note that this takes place on the rising edge of `WR`, when the write sequence is over. By this time everything should be stable. Not all data lines switch at the same time, same with address lines, they also don't switch cleanly. Performing the operation at that point is the correct thing to do. Older firmwares constantly updated the register while `WR` was low. This meant all switching noise and random data values got saved in the register as the system bus changed state. It was a game of chance that the final correct data was saved properly.
+Note that this happens on the rising edge of `WR`, when the write cycle is over. By then everything should be stable. Data and address lines don't all switch at the same time, and they don't switch cleanly, so latching at this point is the correct thing to do. Older firmwares constantly updated the register while `WR` was low. That meant all the switching noise and random values got saved into the register as the bus changed state, and it was a game of chance whether the final correct data was saved properly.
 
-At `end` the code breaks out of the statement and onto the next.
-```
+At `end` the code leaves this `if` block and moves on.
+```verilog
 2'b10: ram_bank <= d[1:0];
 ```
 
-Based on the previous line, I bet you can figure out what it does. It is the register to save the RAM bank number.
-```
+Based on the previous lines, I bet you can figure out what this does. It saves the RAM bank number from D0 and D1.
+```verilog
 default: ;
 ```
-If no previous statements were true, then fall through the case. If none were true, then do nothing.
+If none of the previous cases matched (here, that's 0x6000 - 0x7FFF), do nothing. The registers keep their current values.
+```verilog
+wire [6:0] rom_hi = a14 ? rom_bank : 7'd0;  // If A14 is high use ROM bank value, else 0
 ```
-wire [6:0] rom_hi = a14 ? rom_bank : 7'd0;		// Declare internal 7 bit bus - If A14 is high use ROM bank value else 0
-```
-This is a fairly simple statement, it declares a new wire and asks a true or false question in one line. This is a good example of how a wire can be used internally and not assigned to external pins. 
+This is a fairly simple statement: it declares a new wire and asks a true or false question in one line. It's a good example of a wire used internally and not assigned to an external pin.
 
-Declare new wire `rom_hi` and make it equal a value depending on the state of A14. If A14 is high or true, `rom_hi` is equal to `rom_bank`, if A14 is low or false, `rom_hi` is equal to 7-bit decimal value of zero `0000000`.
+The new wire `rom_hi` takes a value depending on A14. If A14 is high, `rom_hi` equals `rom_bank`. If A14 is low, `rom_hi` equals a 7-bit zero, `0000000`.
 
-The reason for this line of code is to decide if the system is addressing the upper or lower ROM bank. The lower ROM bank must always be bank 0. The upper ROM bank can be whatever value is in the ROM bank register. As the mapper holds certain address lines based on the ROM bank register, it needs to release those address lines when the lower ROM bank is selected. If they were not released, the upper bank would show up in the lower bank also.
+This line decides whether the system is addressing the lower or upper ROM space. The lower ROM space must always show bank 0, while the upper ROM space shows whichever bank is in the ROM bank register. The mapper drives the upper ROM address lines from the bank register, so it needs to release them (drive them to 0) when the lower ROM space is addressed. Otherwise, the selected bank would show up in the lower ROM space too.
 
-`A14` is what changes state to determine if the upper or lower rom bank is selected. `A14` does not go direct to the ROM. The mapper creates a `RA14`  that is connected to the ROM. This is used for selecting rom banks in 16KB chunks.
-If `RA14` never went low when the systems `A14` went low, ROM bank 0 would never be accessible. It's the same for all address lines above this. They all need to be released.
+`A14` is what tells the mapper whether the upper or lower ROM space is being addressed. The console's `A14` does not go directly to the ROM. The mapper creates an `RA14` that is connected to the ROM, and this is used to select ROM banks in 16KB chunks. If `RA14` never went low when the system's `A14` went low, ROM bank 0 would never be accessible. The same goes for all the address lines above it; they all need to be released.
 
-As we know, the system has 16 address lines (0 to 15), this allows for 64KB of addressable memory. Half of this is used for system components. That makes A15 of no use here. Leaving 32KB of space. Memory banking works by swapping the upper 16KB of memory. A14 then indicates if the upper or lower bank is being addressed. That leaves 16KB of memory space that is directly connected to the ROM, A0 to A13. That means the system can only directly access 16KB of ROM. The mapper is trusted with passing all the other data to the system, while allowing the system to access the first 16KB of ROM that it directly controls, whenever it wants to.
-```
+As we know, the system has 16 address lines (A0 to A15), which allows for 64KB of addressable memory. Half of that is used for other things (VRAM, work RAM, cart RAM and so on), so A15 is only used to tell ROM from not-ROM. That leaves 32KB for ROM, split into two 16KB halves by A14. Banking works by swapping out the upper 16KB half. That leaves A0 to A13 connected directly to the ROM, so the system only directly controls a 16KB window within whichever bank is selected. The mapper is trusted to supply all the higher address lines, while still giving the system the first 16KB of ROM, bank 0, whenever it wants it.
+```verilog
     // RRA14 is shared with FRAM A14: RAM bank bit whenever A15=1. Set the two RAM bank bits here.
-    assign rra14 = a15 ? ram_bank[1] : rom_hi[0];	// Decide if rra14 is controlling ROM or RAM. A15 high = RAM
+    assign rra14 = a15 ? ram_bank[1] : rom_hi[0];  // Decide if rra14 is controlling ROM or RAM. A15 high = RAM
 ```
-This section is not original mapper behaviour. This is needed as one output pin on the CPLD addresses both ROM & RAM. On the original hardware, ROM and RAM have their own address lines from the mapper.
+This part is not original mapper behaviour. It's needed because one output pin on the CPLD addresses both ROM and RAM. On original hardware, ROM and RAM have their own address lines from the mapper.
 
-Combining them into shared pins has no downsides and saves IO pins. In this case, it's only for 32KB of RAM, the MBC5 can address up to 128KB. For that case, all the address pins can be shared. 32KB SRAM only goes up to 15 address lines, so only `RA14` needs to be shared. As it's now doing ROM and RAM addressing it's called `RRA14`.
+Sharing pins has no downside, because ROM and RAM are never accessed at the same time, and it saves I/O pins. Here it's only for 32KB of RAM; the MBC5 can address up to 128KB, and in that case more address pins could be shared. 32KB of SRAM only needs 15 address lines (A0 to A14), so only `RA14` needs to be shared. As it now does both ROM and RAM addressing, it's called `RRA14`.
 
-The code breaks down like this. Starting with `assign` tells the compiler that this statement is to be updated constantly. `rra14` is to always equal something. This was used earlier also for doing something at an exact time, `wr_n` and `rst_n` and which clock edge too. This basically builds a logic gate that is always active, much like a dedicated chip.
+The code breaks down like this. `assign` tells the compiler that this connection is always active: `rra14` always equals whatever is on the right-hand side, and updates the instant anything there changes. This is different from the `always @(posedge ...)` block earlier, which only acts at the exact moment of a signal edge and stores the result. An `assign` builds plain logic gates with no memory, much like a dedicated logic chip.
 
-In this statement `rra14` is one of two states, true or false. As it is an output wire, it's high or low. This is determined by `a15` being high or low and values saved in registers. If `a15` is high, then `rra14` is equal to the value saved in `ram_bank[1]`. If `a15` is low, then `rra14` is equal to the value saved in `rom_hi[0]`.
+`rra14` is an output wire, so it is either high or low. Which one depends on `a15` and the stored registers. If `a15` is high, `rra14` equals `ram_bank[1]`. If `a15` is low, `rra14` equals `rom_hi[0]`.
 
-In other words, it sees if the system is addressing `0x0000 - 0x7FFF` or `0x8000 - 0xFFFF`. It's a large scope, but it's enough to see if the system is looking at ROM or not ROM. It can be assumed "not ROM" is RAM in this case. If the system is addressing something internal, `rra14` controlling RAM will not affect anything going on there. When addressing internal system components, the separate logic lines disable the cartridge components.
-```
+In other words, it checks whether the system is addressing `0x0000 - 0x7FFF` or `0x8000 - 0xFFFF`. That's a large range, but it's enough to tell ROM from not-ROM, and in this case "not ROM" can be assumed to be RAM. If the system is addressing something internal, `rra14` switching to RAM addressing doesn't affect anything, because the select logic keeps the cartridge chips disabled.
+```verilog
 assign {ra20, ra19, ra18, ra17, rra16, rra15} = rom_hi[6:1];
 ```
-Again, it starts with `assign` for continuous updates to everything left of `=`. In this case all the output wires in curly brackets are joined up to create a 6-bit binary number. This binary number is then updated with the values on the `rom_hi` wire. The least significant bit of `rom_hi` was already assigned to `rra14` previously, depending on the state of A15.
+Again, it starts with `assign`, so everything left of `=` is continuously updated. The output wires in curly brackets are joined to form a 6-bit value, which is driven by bits 6 to 1 of `rom_hi`. The least significant bit of `rom_hi` was already assigned to `rra14` above, depending on the state of A15.
 
-This is what sets the high address line outputs on the mapper. These are what holds the selected ROM bank while the system addresses the upper ROM bank. As `rom_hi` changes based on `a14`, all these outputs are updated based on if the system is looking at the upper or lower ROM bank.
-```
+This sets the high address line outputs of the mapper. They hold the selected ROM bank while the system addresses the upper ROM space. Since `rom_hi` changes with `a14`, these outputs drop to 0 whenever the system looks at the lower ROM space.
+```verilog
 assign aa13  = ram_bank[0];
 ```
-Nice and simple. The output wire `aa13` is equal to the least significant bit of `ram_bank`. The output `aa13` only goes to the RAM and not the ROM. The cart bus A13 goes directly to the ROM. The RAM operates in 8KB banks, so that is why A13 is used much like A14 is for ROM banking.
-```
+Nice and simple: the output `aa13` equals the least significant bit of `ram_bank`. `aa13` only goes to the RAM, not the ROM; the cart bus A13 goes directly to the ROM. The RAM works in 8KB banks, so `aa13` does the same job for RAM banking that `RA14` does for ROM banking.
+```verilog
 assign ram_cs_n = ~(ram_en & rst_n & ~cs_n & a15 & ~a14 & a13);
 ```
-The final line of code is to enable or disable external RAM. This means to assert the RAM chip select pin high or low. This is only done when certain conditions are true, in order to protect the data there. This list needs to be 100% correct for `ram_cs_n` to change into its active low condition.
+The final line enables or disables the external RAM by driving its chip select pin high or low. It's only selected when every condition is true, to protect the data there. All of these need to be true for `ram_cs_n` to go to its active-low state:
 
-- `ram_en` Condition earlier that checked if `0x0A` was written to `0x0000 - 0x 1FFF`, must be true.
-- `rst_n` The system is not in reset. Reset line is high.
-- `~cs_n` The input wire `cs_n` must be low, an active low signal.
-- `a15` The system must be addressing outside of ROM space `0x8000 - 0xFFFF`.
-- `~a14` The system isn't addressing system components over `0xBFFF` range, only in `0x8000 - 0xBFFF`.
-- `a13` The system is only looking at external RAM `0xA000 - 0xBFFF`.
+- `ram_en`: the RAM enable from earlier (`0x0A` written to `0x0000 - 0x1FFF`) must be set.
+- `rst_n`: the system is not in reset. The reset line is high.
+- `~cs_n`: the input `cs_n` must be low (active).
+- `a15`: the address is outside ROM space, `0x8000` or above.
+- `~a14`: the address is below `0xC000`, so `0x8000 - 0xBFFF`.
+- `a13`: the address is `0xA000` or above, which narrows it to the external RAM, `0xA000 - 0xBFFF`.
 
-If any one of these becomes untrue, RAM is deselected with `cs` going high. A bug or crash could cause a write in the wrong place and ruin the save data.
+If any one of these becomes untrue, the RAM is deselected with `ram_cs_n` going high. Between the address decoding, the RAM enable and the reset line, a bug, crash or power glitch has a much harder time writing in the wrong place and ruining the save data.
