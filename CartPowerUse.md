@@ -1,7 +1,7 @@
 ## 🔌 Cartridge Power:
 
 >[!NOTE]
->I cut the 5V plane coming from the 5v cart pin and bridged it with a 2.2Ω shunt resistor. Voltage was then measured accross the resistor to determine current used.
+>I cut the 5V plane coming from the 5v cart pin and bridged it with a 2.2Ω shunt resistor. Voltage was then measured across the resistor to determine current used.
 >These are screen captures from an emulator to show the game locations used for testing more clearly than photographs of the Gameboy screen:
 
 ![First 4 caps](https://github.com/sillyhatday/GAMEBOY-MBC5-CPLD-2MB/assets/65309612/6d922528-0f3c-4c97-99e5-d01528b2b422)
@@ -259,6 +259,7 @@ The best all-rounder is the 3032A: low power and the cheapest to buy. The 3064A 
 I'd rank them in this order (based on the ones I have tried):
 
 | Rank | CPLD | Pros | Cons |
+| ---- | ---- | ---- | ---- |
 | 1. | 3032A | Easy to program, low power, cheap to buy | Second hand salvage only, needs 3.3v regulator, old |
 | 2. | 3064A | Easy to program, low power, cheap to buy | Second hand salvage only, needs 3.3v regulator, old |
 | 3. | 1502ASV | Lowest power, available new everywhere | Expensive, harder to program, needs 3.3v regulator |
