@@ -94,19 +94,39 @@ Depending on the model, the AP2127K-3.3TRG1 may not be needed.
 >Atmel ATF150x parts can be bought new from reputable sellers. However they are trickier to program for the average person. <br>
 >Order FRAM from Aliexpress & eBay at your own risk, they are known to be ***extremely*** unreliable. <br>
 
+### FRAM Parts List
+
 | Part No. | Package | Qty |
 | -------- | ------- | --- |
 | 29F016 | TSOP48 | 1 |
 | FM1808 | SOIC28 | 1 |
-| CPLD* | TQFP44 | 1 |
+| CPLD** | TQFP44 | 1 |
 | 74LVC1G332 | TSOP6 | 1 |
-| AP2127K-3.3TRG1** | SOT23-5 | 1 |
+| AP2127K-3.3TRG1*** | SOT23-5 | 1 |
 | Cap 100nF | 0603 | 4 |
 | Cap 1uF | 0603 | 2 |
 | Res 10K | 0603 | 1 |
 
-**EPM3064A, EPM3032A, EPM7064S, EPM7032S, ATF1504A or ATF1502A*
-***See CPLD info*
+### SRAM Parts List
+
+| Part No. | Package | Qty |
+| -------- | ------- | --- |
+| 29F016 | TSOP48 | 1 |
+| IS62C256* | SOIC28 | 1 |
+| CPLD** | TQFP44 | 1 |
+| AP2127K-3.3TRG1*** | SOT23-5 | 1 |
+| TPS3613-01DGSR | 10VSSOP | 1 |
+| 2N7002 | SOT23 | 1 |
+| Cap 100nF | 0603 | 5 |
+| Cap 1uF | 0603 | 1 |
+| Res 10K | 0603 | 1 |
+| Res 49K9 | 0603 | 1 |
+| Res 130K | 0603 | 1 |
+| Bat Holder | AliExp | 1 |
+
+**Other alternatives include, but are not limited to: AS6C6256, CY62256, R1LP5256. <br>
+***EPM3064A, EPM3032A, EPM7064S, EPM7032S, ATF1504A or ATF1502A. <br>
+****See CPLD info*
 
 ### JTAG Adaptor
 
@@ -125,7 +145,7 @@ Depending on the model, the AP2127K-3.3TRG1 may not be needed.
 
 <img width="760" height="532" alt="cpldfram3" src="https://github.com/user-attachments/assets/41530c03-686e-400e-816a-e2e53a2379e0" />
 
-<img width="518" height="533" alt="cpldfram1" src="https://github.com/user-attachments/assets/66d644ff-2614-4e8a-81d5-7735039bf080" />
+<img width="817" height="894" alt="CPLDcartcomp" src="https://github.com/user-attachments/assets/bdbadce4-4fd0-4a40-a44a-f138d2c1ebd6" />
 
 <img width="518" height="533" alt="cpldfram2" src="https://github.com/user-attachments/assets/77461c35-323b-4296-aec4-04a6360b78a8" />
 
